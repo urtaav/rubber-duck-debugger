@@ -1,0 +1,200 @@
+<div class="page">
+  <!-- Decorative grid markers (editorial touch) -->
+  <div class="grid-marks" aria-hidden="true">
+    <span></span><span></span><span></span><span></span>
+  </div>
+
+  <!-- ─────────── Top bar ─────────── -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand__icon">
+        <svg viewBox="0 0 32 32" width="22" height="22" fill="currentColor">
+          <ellipse cx="16" cy="20" rx="11" ry="8"/>
+          <circle cx="13" cy="13" r="6.5"/>
+          <path d="M5 13 L1 11 L5 9 Z" fill="#e8682a"/>
+          <circle cx="11" cy="11.5" r="1.2" fill="#0a0908"/>
+        </svg>
+      </span>
+      <div class="brand__text">
+        <span class="brand__title">Rubber Duck</span>
+        <span class="brand__sub">debugger · v1</span>
+      </div>
+    </div>
+
+    <nav class="topbar__nav">
+      <span class="nav__chip">
+        <span class="nav__chip-key">EN</span>
+        practice mode
+      </span>
+      <span class="nav__divider"></span>
+      <span class="nav__quote">“Speak your bug. Find your fix.”</span>
+    </nav>
+  </header>
+
+  <!-- ─────────── Hero ─────────── -->
+  <section class="hero">
+    <div class="hero__visual">
+      <app-duck-hero [listening]="isRecording()"></app-duck-hero>
+    </div>
+
+    <div class="hero__copy">
+      <p class="hero__kicker">
+        <span class="kicker__line"></span>
+        <span>A silent companion for developers</span>
+      </p>
+      <h1 class="hero__title">
+        Explain it<br>
+        <span class="hero__title-italic">to the duck.</span>
+      </h1>
+      <p class="hero__lead">
+        The duck does not interrupt. The duck does not judge.
+        It listens while you talk through a stubborn bug — out loud,
+        in English. When you're done, it whispers a few notes on your grammar.
+      </p>
+
+      <div class="hero__steps">
+        <div class="step">
+          <span class="step__num">01</span>
+          <span class="step__txt">Speak or type your problem.</span>
+        </div>
+        <div class="step">
+          <span class="step__num">02</span>
+          <span class="step__txt">Listen to yourself reason.</span>
+        </div>
+        <div class="step">
+          <span class="step__num">03</span>
+          <span class="step__txt">Receive silent English notes.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────── Workspace ─────────── -->
+  <section class="workspace">
+    <app-status-bar
+      [mode]="statusMode()"
+      [elapsed]="elapsedSeconds()"
+      [charCount]="charCount()"
+      [wordCount]="wordCount()"
+    ></app-status-bar>
+
+    <div class="workspace__grid">
+      <div class="workspace__main">
+        <app-explanation-editor
+          [value]="text()"
+          [recording]="isRecording()"
+          (valueChange)="onTextChange($event)"
+        ></app-explanation-editor>
+
+        <!-- Action bar -->
+        <div class="actions">
+          <button
+            class="btn btn--primary"
+            [class.btn--rec]="isRecording()"
+            [disabled]="!isSupported()"
+            (click)="toggleRecording()"
+          >
+            <span class="btn__icon" [class.btn__icon--pulse]="isRecording()">
+              <svg *ngIf="!isRecording()" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                <path d="M12 14a3 3 0 003-3V6a3 3 0 00-6 0v5a3 3 0 003 3z"/>
+                <path d="M19 11a1 1 0 00-2 0 5 5 0 01-10 0 1 1 0 00-2 0 7 7 0 006 6.92V20H8a1 1 0 000 2h8a1 1 0 000-2h-3v-2.08A7 7 0 0019 11z"/>
+              </svg>
+              <svg *ngIf="isRecording()" viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
+                <rect x="5" y="5" width="14" height="14" rx="2"/>
+              </svg>
+            </span>
+            <span>{{ isRecording() ? 'Stop' : 'Speak' }}</span>
+          </button>
+
+          <button
+            class="btn btn--ghost"
+            (click)="copy()"
+            [disabled]="!hasText()"
+          >
+            <span class="btn__icon">
+              <svg *ngIf="!copied()" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6">
+                <rect x="9" y="9" width="11" height="11" rx="2"/>
+                <path d="M5 15V5a2 2 0 012-2h10"/>
+              </svg>
+              <svg *ngIf="copied()" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 6L9 17l-5-5"/>
+              </svg>
+            </span>
+            <span>{{ copied() ? 'Copied' : 'Copy' }}</span>
+          </button>
+
+          <button
+            class="btn btn--ghost"
+            (click)="reset()"
+            [disabled]="!hasText() && !showFeedback()"
+          >
+            <span class="btn__icon">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 0115-6.7L21 8"/>
+                <path d="M21 3v5h-5"/>
+                <path d="M21 12a9 9 0 01-15 6.7L3 16"/>
+                <path d="M3 21v-5h5"/>
+              </svg>
+            </span>
+            <span>Reset</span>
+          </button>
+
+          <span class="actions__spacer"></span>
+
+          <button
+            class="btn btn--accent"
+            (click)="requestFeedback()"
+            [disabled]="!hasText() || feedback.loading()"
+          >
+            <span class="btn__icon">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                <path d="M12 2L15 9 22 10 17 15 18 22 12 19 6 22 7 15 2 10 9 9 12 2z" fill="currentColor" fill-opacity="0.15"/>
+              </svg>
+            </span>
+            <span>Review my English</span>
+          </button>
+        </div>
+
+        <!-- Helper note for unsupported browsers -->
+        <p class="hint" *ngIf="!isSupported()">
+          <strong>Note —</strong> Speech recognition isn't available in this browser.
+          Type your explanation instead. Try Chrome or Edge for voice mode.
+        </p>
+      </div>
+
+      <aside class="workspace__side">
+        <app-feedback-panel
+          [visible]="showFeedback()"
+          [loading]="feedback.loading()"
+          [result]="feedback.result()"
+          [error]="feedback.error()"
+          (close)="closeFeedback()"
+        ></app-feedback-panel>
+
+        <div class="sidecard" *ngIf="!showFeedback()">
+          <span class="sidecard__kicker">Method</span>
+          <h3 class="sidecard__title">The duck stays silent.</h3>
+          <p class="sidecard__body">
+            The act of explaining a problem out loud — to anyone, even a
+            yellow object — forces the brain to slow down, name assumptions,
+            and notice gaps. Most bugs surface in the explanation, not the answer.
+          </p>
+          <p class="sidecard__quote">
+            <em>“Once you've said it clearly, you usually know what's wrong.”</em>
+          </p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ─────────── Footer ─────────── -->
+  <footer class="footer">
+    <div class="footer__line">
+      <span class="footer__mark">§</span>
+      <span>The duck listens. It does not interrupt, question, or reply.</span>
+    </div>
+    <div class="footer__meta">
+      <span>Built for developers · English practice mode</span>
+    </div>
+  </footer>
+</div>
